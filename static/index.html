@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1020;
+      color: #f4f7ff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 850px;
+      height: 85vh;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      background: #121a2e;
+      border: 1px solid #293653;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      padding: 22px 26px;
+      border-bottom: 1px solid #293653;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .orb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #45b8ff;
+      box-shadow: 0 0 25px rgba(69, 184, 255, 0.7);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 3px;
+    }
+
+    .status {
+      color: #68e0a0;
+      font-size: 13px;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 78%;
+      padding: 14px 17px;
+      border-radius: 16px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .assistant {
+      align-self: flex-start;
+      background: #1d2942;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #176da3;
+    }
+
+    .composer {
+      display: flex;
+      gap: 10px;
+      padding: 18px;
+      border-top: 1px solid #293653;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      height: 52px;
+      border: 1px solid #354665;
+      border-radius: 13px;
+      background: #0c1426;
+      color: white;
+      padding: 15px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #45b8ff;
+    }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 0 23px;
+      background: #45b8ff;
+      color: #07111f;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        height: 90vh;
+      }
+
+      .message {
+        max-width: 90%;
+      }
+
+      header {
+        padding: 18px;
+      }
+
+      #messages {
+        padding: 18px;
+      }
+
+      .composer {
+        padding: 12px;
+      }
+
+      button {
+        padding: 0 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="orb"></div>
+        <h1>JARVIS</h1>
+      </div>
+      <div class="status">● Online</div>
+    </header>
+
+    <section id="messages">
+      <div class="message assistant">
+        Hello. I am JARVIS. How can I help you?
+      </div>
+    </section>
+
+    <form class="composer" id="chat-form">
+      <textarea id="message-input" placeholder="Message JARVIS..." required></textarea>
+      <button id="send-button" type="submit">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message-input");
+    const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("send-button");
+
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+      message.className = `message ${type}`;
+      message.textContent = text;
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+      return message;
+    }
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const text = input.value.trim();
+
+      if (!text) {
+        return;
+      }
+
+      addMessage(text, "user");
+      input.value = "";
+      input.disabled = true;
+      sendButton.disabled = true;
+      sendButton.textContent = "Thinking...";
+
+      const thinkingMessage = addMessage("Thinking...", "assistant");
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: text
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("The server returned an error.");
+        }
+
+        const data = await response.json();
+        thinkingMessage.textContent = data.reply || "I did not receive a response.";
+      } catch (error) {
+        thinkingMessage.textContent =
+          "Sorry, I could not connect to the JARVIS backend.";
+      } finally {
+        input.disabled = false;
+        sendButton.disabled = false;
+        sendButton.textContent = "Send";
+        input.focus();
+      }
+    });
+
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  </script>
+</body>
+</html>

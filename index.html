@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="jarvis-container">
+        <header class="jarvis-header">
+            <h1>Jarvis</h1>
+            <div class="jarvis-status">
+                <span id="connection-status" class="status-disconnected">Disconnected</span>
+                <button id="voice-toggle" class="voice-button" aria-label="Toggle voice features">
+                    <span class="voice-icon">🎤</span>
+                    Voice: <span id="voice-status">Off</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="jarvis-main">
+            <div id="chat-messages" class="chat-messages">
+                <!-- Chat messages will be inserted here -->
+            </div>
+
+            <div class="chat-input-container">
+                <div id="voice-indicator" class="voice-indicator hidden">
+                    <div class="voice-dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                    <span>Listening...</span>
+                </div>
+
+                <div class="input-group">
+                    <button id="microphone-btn" class="microphone-btn" aria-label="Toggle microphone">
+                        <span class="mic-icon">🎤</span>
+                    </button>
+                    <textarea
+                        id="chat-input"
+                        class="chat-input"
+                        placeholder="Type a message to Jarvis..."
+                        rows="1"
+                        maxlength="1000000"
+                    ></textarea>
+                    <button id="send-btn" class="send-btn" aria-label="Send message">
+                        <span class="send-icon">→</span>
+                    </button>
+                </div>
+
+                <div class="input-footer">
+                    <button id="clear-chat-btn" class="clear-chat-btn" aria-label="Clear conversation">
+                        <span class="clear-icon">🗑️</span> Clear Chat
+                    </button>
+                    <div id="loading-indicator" class="loading-indicator hidden">
+                        <span>Jarvis is thinking...</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
